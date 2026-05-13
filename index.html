@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI Snack Club Wrapped — Diana G.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Bricolage Grotesque = closest free analog to Spotify Mix (variable weight + width, geometric/grotesque/humanist remix) -->
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..125,200..800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    /* Wrapped 2024 palette: hot pink + canary yellow + cobalt + lime + deep red + cream/black */
+    --pink:#FF1F8E;
+    --pink-deep:#C8137A;
+    --yellow:#FFE600;
+    --yellow-cream:#FFF1A0;
+    --cobalt:#1B2EE8;
+    --cobalt-deep:#0A1AA0;
+    --lime:#B7E600;
+    --red:#C8102E;
+    --orange:#FF4A1C;
+    --cream:#FFEFD9;
+    --black:#0A0A0A;
+    --purple:#7F77DD;       /* nod to original brief */
+    --purple-deep:#26215C;
+    --ink:#0A0A0A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#111;color:#fff;
+    font-family:"Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  /* ============ Page chrome ============ */
+  .topbar{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter: blur(20px) saturate(140%);
+    -webkit-backdrop-filter: blur(20px) saturate(140%);
+    background:rgba(15,15,15,.78);
+    border-bottom:1px solid rgba(255,255,255,.08);
+    padding:14px 18px;
+    display:flex;align-items:center;gap:12px;
+  }
+  .topbar .lockup{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:-.01em}
+  .topbar .spot-dot{
+    width:22px;height:22px;border-radius:99px;
+    background: radial-gradient(circle at 30% 30%, #1ED760 0%, #1ED760 60%, #119C44 100%);
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,.15);
+    display:grid;place-items:center;
+    color:#0A0A0A;font-weight:800;font-size:12px;
+    font-feature-settings:"ss01";
+  }
+  .topbar .sep{opacity:.4}
+  .topbar .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .topbar .hint{font-size:11.5px;color:rgba(255,255,255,.55);letter-spacing:.02em}
+  .topbar .btn{
+    background:#fff;color:#0A0A0A;border:0;border-radius:99px;
+    padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;
+    font-family:inherit;
+    display:inline-flex;align-items:center;gap:6px;
+    transition: transform .1s ease, background .15s ease;
+  }
+  .topbar .btn:hover{ background:#1ED760}
+  .topbar .btn:active{ transform: translateY(1px)}
+
+  /* ============ Stack ============ */
+  .stack{
+    max-width: 1240px; margin: 24px auto 80px;
+    padding: 0 24px;
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 28px;
+    align-items:start;
+  }
+
+  /* ============ Card base ============ */
+  .card{
+    --card-w: 100%;
+    width:100%;
+    aspect-ratio: 9 / 16;
+    border-radius: 26px;
+    overflow:hidden;
+    position:relative;
+    container-type: inline-size;
+    container-name: card;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,.6), 0 6px 14px -6px rgba(0,0,0,.4);
+    font-family:"Bricolage Grotesque", sans-serif;
+    color:#fff;
+    isolation:isolate;
+    cursor: default;
+  }
+  .card .pad{
+    position:absolute; inset:0;
+    padding: 7cqw 7cqw 13cqw;
+    display:flex; flex-direction:column;
+    z-index:2;
+  }
+
+  /* watermark / footer lockup */
+  .stamp{
+    position:absolute; left:7cqw; right:7cqw; bottom:6cqw;
+    display:flex; align-items:center; justify-content:space-between;
+    font-size: 2.4cqw; letter-spacing:.04em; font-weight:600;
+    text-transform:uppercase; opacity:.85;
+    z-index:3;
+  }
+  .stamp .dot{
+    display:inline-block; width:1.8cqw; height:1.8cqw;
+    border-radius:99px; background: currentColor; margin-right:1.4cqw;
+    vertical-align:middle;
+  }
+  .stamp .idx{ font-family:"JetBrains Mono", monospace; font-weight:700; font-variant-numeric:tabular-nums;}
+
+  /* small eyebrow */
+  .eyebrow{
+    font-size: 3.2cqw; letter-spacing:.06em; font-weight:600;
+    text-transform:uppercase;
+    line-height:1;
+  }
+
+  /* mega headline */
+  .mega{
+    font-weight:800;
+    font-variation-settings: "wdth" 80, "wght" 800, "opsz" 96;
+    letter-spacing:-.045em;
+    line-height:.84;
+    text-wrap: balance;
+  }
+  .mega.condensed{ font-variation-settings:"wdth" 75, "wght" 800, "opsz" 96; }
+  .mega.wide{ font-variation-settings:"wdth" 110, "wght" 800, "opsz" 96; }
+
+  /* tabular monospace for stats */
+  .mono{ font-family:"JetBrains Mono", monospace; font-variant-numeric:tabular-nums; }
+
+  /* spacer that grows */
+  .grow{ flex:1 1 auto }
+
+  /* ============ Card 01 — Cover ============ */
+  .c01{ background:#FF1F8E; color:#0A0A0A; }
+  .c01 .cover-loop{
+    position:absolute; inset:auto -15% -25% -15%; height:80%;
+    z-index:1; pointer-events:none;
+  }
+  .c01 .cover-loop svg{ width:100%; height:100%; display:block }
+  .c01 .cover-loop text{
+    font-family:"Bricolage Grotesque", sans-serif;
+    font-weight:800; font-size: 26px; letter-spacing:-.02em;
+    fill:#0A0A0A; opacity:.18;
+    font-variation-settings:"wdth" 75, "wght" 800;
+  }
+  .c01 .year{
+    font-size: 24cqw; font-weight:800;
+    font-variation-settings:"wdth" 75, "wght" 800;
+    line-height:.82; letter-spacing:-.045em;
+    color:#FFE600;
+    z-index:2;
+  }
+  .c01 .yr{
+    font-size: 6cqw; font-weight:800; letter-spacing:-.02em;
+    font-variation-settings:"wdth" 110, "wght" 800;
+    color:#0A0A0A;
+    margin-top: 2cqw;
+    font-family:"JetBrains Mono", monospace;
+  }
+  .c01 .wrapped-word{
+    font-size: 11cqw; font-weight:800;
+    font-variation-settings:"wdth" 78, "wght" 800;
+    line-height:.92; letter-spacing:-.04em;
+    margin-top: 2cqw;
+    color:#0A0A0A;
+  }
+  .c01 .top-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:4cqw; }
+  .c01 .badge{
+    font-size:2.6cqw; letter-spacing:.08em; font-weight:700; text-transform:uppercase;
+    border: 1.5px solid #0A0A0A; padding: 1.6cqw 2.4cqw; border-radius:99px;
+    background:#FFE600; color:#0A0A0A;
+  }
+
+  /* ============ Card 02 — Joined ============ */
+  .c02{ background:#1B2EE8; color:#FFE600 }
+  .c02 .arc-arrow{ position:absolute; right:-10%; top:18%; width:80%; opacity:.95; z-index:1;}
+  .c02 .arc-arrow svg{ width:100%; height:auto}
+  .c02 .stat-stack{ margin-top: 4cqw; display:flex; flex-direction:column; gap:1cqw}
+  .c02 .stat-stack .label{ font-size: 3cqw; letter-spacing:.05em; text-transform:uppercase; font-weight:600; color:rgba(255,230,0,.7)}
+  .c02 .from-to{
+    display:flex; align-items:baseline; gap:3cqw;
+    font-size: 20cqw; font-weight:800; letter-spacing:-.05em; line-height:.85;
+    font-variation-settings:"wdth" 90, "wght" 800;
+  }
+  .c02 .from-to .arrow{
+    font-size: 12cqw; line-height:.85; color:#FF1F8E;
+    font-weight:700;
+    transform: translateY(-10%);
+  }
+  .c02 .from-to .now{ color:#FFE600 }
+  .c02 .from-to .then{ color:rgba(255,230,0,.45) }
+
+  /* ============ Card 03 — Volume ============ */
+  .c03{ background:#0A0A0A; color:#FFEFD9; }
+  .c03 .big{
+    font-size: 38cqw; line-height:.78; font-weight:800; letter-spacing:-.06em;
+    font-variation-settings:"wdth" 80, "wght" 800;
+    color:#FF1F8E;
+  }
+  .c03 .plus{ color:#FFE600 }
+  .c03 .label{
+    margin-top: 2cqw;
+    font-size: 5.4cqw; font-weight:700; letter-spacing:-.02em; line-height:1;
+    color:#FFEFD9;
+  }
+  .c03 .sub{
+    font-size: 4cqw; line-height:1.15; margin-top:6cqw; color:rgba(255,239,217,.7); font-weight:500;
+    max-width: 80%;
+  }
+
+  /* ============ Card 04 — Top channels ============ */
+  .c04{ background:#B7E600; color:#0A0A0A }
+  .c04 .list{ margin-top: 2cqw; display:flex; flex-direction:column; gap:0;}
+  .c04 .row{
+    display:grid; grid-template-columns: 8cqw 1fr auto;
+    align-items:baseline;
+    padding: 2.6cqw 0;
+    border-top: 1.5px solid rgba(0,0,0,.85);
+    font-size: 5.6cqw;
+    font-weight:700; letter-spacing:-.02em;
+    font-variation-settings:"wdth" 95, "wght" 700;
+  }
+  .c04 .row:last-child{ border-bottom: 1.5px solid rgba(0,0,0,.85)}
+  .c04 .row .rank{ font-family:"JetBrains Mono", monospace; font-weight:700; font-size: 4.2cqw; color:#0A0A0A;}
+  .c04 .row .name{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .c04 .row .name .hash{ color:#FF1F8E; margin-right: .15em}
+  .c04 .row .n{ font-family:"JetBrains Mono", monospace; font-weight:700; font-size: 4cqw;}
+  .c04 .row:nth-child(1){ font-size: 7cqw; }
+
+  /* ============ Card 05 — Top post ============ */
+  .c05{ background:#FFE600; color:#0A0A0A }
+  .c05 .quote-mark{
+    position:absolute; right:0cqw; top:-4cqw;
+    font-size: 50cqw; line-height:.7;
+    font-weight:800; color:#FF1F8E;
+    font-variation-settings:"wdth" 75, "wght" 800;
+    z-index:1; user-select:none;
+  }
+  .c05 .post{
+    margin-top: 6cqw;
+    font-size: 6.2cqw; line-height:1.05; font-weight:700; letter-spacing:-.02em;
+    color:#0A0A0A; max-width: 92%;
+    font-variation-settings:"wdth" 95, "wght" 700;
+  }
+  .c05 .replies{
+    margin-top:auto;
+    font-size: 28cqw; line-height:.85; font-weight:800; letter-spacing:-.05em;
+    color:#1B2EE8;
+    font-variation-settings:"wdth" 80, "wght" 800;
+  }
+  .c05 .replies-label{
+    font-size: 4cqw; letter-spacing:.06em; text-transform:uppercase; font-weight:700;
+    color:#0A0A0A; margin-top: 1cqw;
+  }
+
+  /* ============ Card 06 — April winner ============ */
+  .c06{ background:#FF4A1C; color:#0A0A0A; overflow:hidden }
+  .c06::after{
+    /* halftone gradient blob */
+    content:""; position:absolute; inset:auto -10% -30% -10%;
+    height:70%;
+    background: radial-gradient(closest-side, #FFE600 0%, #FFE600 38%, transparent 70%);
+    z-index:0;
+  }
+  .c06 .label-top{ font-size: 3.2cqw; font-weight:700; letter-spacing:.08em; text-transform:uppercase}
+  .c06 .winner-word{
+    margin-top: 2cqw;
+    font-size: 14cqw; line-height:.85; font-weight:800; letter-spacing:-.04em;
+    font-variation-settings:"wdth" 78, "wght" 800;
+    color:#0A0A0A;
+  }
+  .c06 .num{
+    font-size: 42cqw; line-height:.78; font-weight:800; letter-spacing:-.07em;
+    color:#1B2EE8;
+    font-variation-settings:"wdth" 75, "wght" 800;
+    margin-top:auto;
+  }
+  .c06 .num-sub{
+    font-size: 3.6cqw; letter-spacing:.06em; text-transform:uppercase; font-weight:700;
+    color:#0A0A0A; margin-top: 1cqw;
+  }
+  .c06 .monica{
+    margin-top: 4cqw;
+    align-self: flex-start;
+    font-size: 3.2cqw; line-height:1.3;
+    background:#0A0A0A; color:#FFE600;
+    padding: 2.6cqw 3cqw; border-radius: 2.5cqw;
+    transform: rotate(-2deg);
+    box-shadow: 0 1.5cqw 0 rgba(0,0,0,.15);
+    max-width: 86%;
+    z-index:3;
+    position: relative;
+  }
+  .c06 .monica b{ color:#fff; font-weight:700 }
+  .c06 .monica em{ font-style:normal; color:#FFE600 }
+
+  /* ============ Card 07 — March follow-up ============ */
+  .c07{ background:#26215C; color:#7F77DD }
+  .c07 .also{
+    font-size: 4cqw; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+    color:#FF1F8E;
+  }
+  .c07 .march{
+    margin-top: 2cqw;
+    font-size: 19cqw; line-height:.84; font-weight:800; letter-spacing:-.05em;
+    color:#FFE600;
+    font-variation-settings:"wdth" 78, "wght" 800;
+  }
+  .c07 .march .small{ font-size:7cqw; color:#7F77DD; display:block; margin-top:1cqw}
+  .c07 .march-sub{
+    font-size: 3.6cqw; line-height:1.3; color:rgba(255,255,255,.65); font-weight:500;
+    max-width:80%; margin-top: 5cqw;
+  }
+  .c07 .march-foot{
+    margin-top:auto;
+    font-size: 5.2cqw; font-weight:700; line-height:1; color:#fff; letter-spacing:-.02em;
+    max-width:90%;
+  }
+  .c07 .march-foot em{ font-style:normal; color:#7F77DD }
+
+  /* ============ Card 08 — 2 Hackathons (split) ============ */
+  .c08{ background:#0A0A0A; }
+  .c08 .split{
+    position:absolute; inset:0; display:grid; grid-template-rows: 1fr 1fr;
+    z-index:1;
+  }
+  .c08 .half{ position:relative; overflow:hidden; padding: 5cqw 6cqw 7cqw;
+    display:flex; flex-direction:column;
+  }
+  .c08 .half.bot{ padding-bottom: 13cqw; }
+  .c08 .half.top{ background:#FF1F8E; color:#0A0A0A; }
+  .c08 .half.bot{ background:#B7E600; color:#0A0A0A; }
+  .c08 .h-label{ font-size: 2.8cqw; letter-spacing:.1em; text-transform:uppercase; font-weight:700;}
+  .c08 .h-title{
+    font-size: 7.6cqw; line-height:.92; font-weight:800; letter-spacing:-.035em;
+    font-variation-settings:"wdth" 82, "wght" 800;
+    margin-top: 1.5cqw;
+    max-width: 70%;
+  }
+  .c08 .h-sub{ font-size: 3cqw; line-height:1.3; margin-top:auto; font-weight:500; max-width:92%}
+  .c08 .h-tag{
+    align-self:flex-start;
+    margin-top: 2cqw;
+    font-size: 2.4cqw; letter-spacing:.06em; text-transform:uppercase; font-weight:700;
+    background:#0A0A0A; color:#fff;
+    padding: 1.4cqw 2.2cqw; border-radius:99px;
+  }
+  .c08 .center-stamp{
+    position:absolute; right:6cqw; top:50%; transform: translateY(-50%);
+    z-index:3;
+    background:#0A0A0A; color:#FFE600;
+    width: 22cqw; height: 22cqw; border-radius:50%;
+    display:grid; place-items:center; text-align:center;
+    box-shadow: 0 3cqw 8cqw rgba(0,0,0,.5);
+    border: 1.5px solid #FFE600;
+  }
+  .c08 .center-stamp .n{ font-size: 11cqw; font-weight:800; line-height:.85; letter-spacing:-.05em;
+    font-variation-settings:"wdth" 80, "wght" 800;
+  }
+  .c08 .center-stamp .l{ font-size: 2.4cqw; letter-spacing:.12em; text-transform:uppercase; font-weight:700; line-height:1; color:#fff; margin-top:1cqw}
+
+  /* ============ Card 09 — SD chapter ============ */
+  .c09{ background:#FFEFD9; color:#0A0A0A }
+  .c09 .label-top{ font-size: 3cqw; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#FF1F8E}
+  .c09 .from{
+    font-size: 22cqw; line-height:.85; font-weight:800; letter-spacing:-.06em;
+    color:#0A0A0A;
+    font-variation-settings:"wdth" 78, "wght" 800;
+    margin-top: 2cqw;
+  }
+  .c09 .from .arrow{ color:#1B2EE8 }
+  .c09 .from .one{ color:#FF1F8E }
+  .c09 .desc{
+    margin-top: 5cqw;
+    font-size: 4.8cqw; line-height:1.05; font-weight:700; letter-spacing:-.025em;
+    color:#0A0A0A; max-width:92%;
+    font-variation-settings:"wdth" 95, "wght" 700;
+  }
+  .c09 .desc em{ font-style:normal; color:#FF1F8E }
+  .c09 .pin{
+    position:absolute; right:6cqw; top:8cqw;
+    background:#FF1F8E; color:#fff;
+    padding: 2cqw 3cqw; border-radius:99px;
+    font-size: 2.8cqw; letter-spacing:.08em; text-transform:uppercase; font-weight:700;
+  }
+
+  /* ============ Card 10 — Persona reveal ============ */
+  .c10{ background:#FF1F8E; color:#FFE600; }
+  .c10::before{
+    content:""; position:absolute; inset:0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,230,0,.25), transparent 40%),
+      radial-gradient(circle at 80% 90%, rgba(27,46,232,.35), transparent 50%);
+    z-index:0;
+  }
+  .c10 .you-are{
+    font-size: 4cqw; letter-spacing:.1em; text-transform:uppercase; font-weight:700;
+    color:#fff;
+  }
+  .c10 .persona{
+    margin-top: 4cqw;
+    font-size: 17cqw; line-height:.84; font-weight:800; letter-spacing:-.04em;
+    font-variation-settings:"wdth" 76, "wght" 800;
+    color:#FFE600;
+    text-shadow: 0 0 0 transparent;
+  }
+  .c10 .persona .builder{ color:#1B2EE8; display:block }
+  .c10 .definition{
+    margin-top: 8cqw;
+    font-size: 3.6cqw; line-height:1.35;
+    color:rgba(255,255,255,.92); max-width: 86%;
+    font-weight:500;
+  }
+  .c10 .definition em{ font-style:normal; color:#FFE600; font-weight:700}
+
+  /* ============ Card 11 — Closing / caption ============ */
+  .c11{ background:#0A0A0A; color:#FFEFD9 }
+  .c11 .label-top{ font-size:3cqw; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:#1ED760}
+  .c11 .closer{
+    margin-top: 2cqw;
+    font-size: 8.4cqw; line-height:.96; font-weight:800; letter-spacing:-.035em;
+    color:#fff;
+    font-variation-settings:"wdth" 85, "wght" 800;
+  }
+  .c11 .closer .pink{ color:#FF1F8E }
+  .c11 .closer .yellow{ color:#FFE600 }
+  .c11 .recap{
+    margin-top: 5cqw;
+    font-size: 3.4cqw; line-height:1.4; color:rgba(255,239,217,.7); font-weight:500;
+  }
+  .c11 .mini-grid{
+    margin-top: 4cqw;
+    display:grid; grid-template-columns: repeat(2, 1fr);
+    gap: 2cqw;
+  }
+  .c11 .mini-grid .m{
+    background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.08);
+    border-radius: 2.5cqw; padding: 2.5cqw;
+  }
+  .c11 .mini-grid .m .n{ font-size: 6cqw; font-weight:800; letter-spacing:-.03em; color:#FFE600;
+    font-variation-settings:"wdth" 80, "wght" 800; line-height:1}
+  .c11 .mini-grid .m .l{ font-size: 2.6cqw; letter-spacing:.06em; text-transform:uppercase; font-weight:600; color:rgba(255,239,217,.6); margin-top:1cqw }
+  .c11 .signoff{
+    margin-top:auto;
+    font-size: 3cqw; line-height:1.3; color:rgba(255,239,217,.55); font-weight:500;
+  }
+  .c11 .signoff b{ color:#fff; font-weight:600 }
+
+  /* ============ Caption panel below cards ============ */
+  .caption-section{
+    max-width: 880px; margin: 32px auto 80px; padding: 0 24px;
+  }
+  .panel{
+    background:#FAFAFA; color:#0A0A0A;
+    border-radius: 22px; overflow:hidden;
+    box-shadow: 0 24px 60px -20px rgba(0,0,0,.5);
+  }
+  .panel-head{
+    padding: 18px 22px; border-bottom:1px solid rgba(0,0,0,.08);
+    display:flex; align-items:center; gap:12px;
+  }
+  .panel-head .icon{
+    width:30px;height:30px;border-radius:9px;background:#0A0A0A;color:#1ED760;
+    display:grid;place-items:center; font-weight:800;
+  }
+  .panel-head .t1{ font-weight:700; font-size:15px; letter-spacing:-.01em }
+  .panel-head .t2{ font-size:12.5px; color:rgba(0,0,0,.55); margin-top:1px }
+  .panel-head .right{ margin-left:auto; display:flex; gap:8px}
+
+  .btn{
+    appearance:none; border:1px solid rgba(0,0,0,.12); background:#fff; color:#0A0A0A;
+    padding: 9px 14px; border-radius:10px; font-size:13px; font-weight:600;
+    cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px;
+  }
+  .btn:hover{ background:#f1f1f1 }
+  .btn.primary{ background:#0A0A0A; color:#fff; border-color:#0A0A0A}
+  .btn.primary:hover{ background:#1ED760; color:#0A0A0A; border-color:#1ED760}
+
+  .tabs{
+    display:flex; gap:6px; padding: 14px 22px 0; flex-wrap:wrap;
+  }
+  .tab{
+    appearance:none; border:1px solid rgba(0,0,0,.1); background:#fff; color:#0A0A0A;
+    padding: 7px 11px; border-radius:99px; font-size:12px; font-weight:600;
+    cursor:pointer; font-family:inherit;
+  }
+  .tab[data-active="true"]{ background:#0A0A0A; color:#1ED760; border-color:#0A0A0A}
+  .panel-body{ padding: 6px 22px 22px}
+  .caption{
+    width:100%; min-height:260px; resize:vertical;
+    background:#fff; color:#0A0A0A;
+    border:1px solid rgba(0,0,0,.12); border-radius: 14px;
+    padding: 16px 18px;
+    font: 14.5px/1.6 "Bricolage Grotesque", sans-serif;
+    outline:none;
+  }
+  .caption:focus{ border-color:#1ED760; box-shadow: 0 0 0 4px rgba(30,215,96,.15) }
+  .caption-foot{
+    margin-top: 10px; display:flex; justify-content:space-between; gap:10px;
+    font-size: 12px; color:rgba(0,0,0,.5);
+  }
+
+  /* toast */
+  .toast{
+    position:fixed; left:50%; bottom:32px; transform:translateX(-50%) translateY(20px);
+    background:#0A0A0A; color:#1ED760; padding: 11px 18px; border-radius:99px;
+    font-size:13px; font-weight:600; letter-spacing:.01em;
+    box-shadow: 0 16px 30px -10px rgba(0,0,0,.5);
+    opacity:0; transition: opacity .2s ease, transform .2s ease;
+    pointer-events:none; z-index:2147483647;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0)}
+
+  /* section heading above stack */
+  .stack-intro{
+    max-width: 900px; margin: 30px auto 0; padding: 0 24px;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+    flex-wrap:wrap;
+  }
+  .stack-intro h1{
+    font-size: 38px; font-weight:800; letter-spacing:-.03em; margin:0;
+    font-variation-settings:"wdth" 80, "wght" 800;
+    color:#fff;
+  }
+  .stack-intro .sub{
+    color:rgba(255,255,255,.55); font-size:14px; max-width: 480px; line-height:1.45;
+  }
+
+  @media (max-width: 520px){
+    .stack{ grid-template-columns: 1fr; gap: 24px}
+    .stack-intro h1{ font-size: 30px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="lockup">
+    <div class="spot-dot">AS</div>
+    <span>AI Snack Club Wrapped</span>
+    <span class="sep">·</span>
+    <span style="opacity:.7">Diana Golduber · 2026</span>
+  </div>
+  <div class="right">
+    <span class="hint">Right-click any card → Save image as…</span>
+    <button class="btn" id="copyBtnTop">Copy LinkedIn caption</button>
+  </div>
+</div>
+
+<div class="stack-intro">
+  <h1>Your year, wrapped.</h1>
+  <div class="sub">7 cards, screenshot-ready at 9:16. Post them as a LinkedIn carousel or Instagram story stack. Caption below — pick a tone.</div>
+</div>
+
+<!-- ====================== CARD STACK ====================== -->
+<main class="stack" id="stack" data-screen-label="Wrapped Stack">
+
+  <!-- 01 COVER -->
+  <article class="card c01" data-screen-label="01 Cover">
+    <!-- looped hyperloop type behind -->
+    <div class="cover-loop" aria-hidden="true">
+      <svg viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <path id="loop1" d="M 200 200 m -170 0 a 170 170 0 1 1 340 0 a 170 170 0 1 1 -340 0"/>
+          <path id="loop2" d="M 200 200 m -120 0 a 120 120 0 1 1 240 0 a 120 120 0 1 1 -240 0"/>
+        </defs>
+        <text font-size="30"><textPath href="#loop1" startOffset="0">AI · SNACK · CLUB · WRAPPED · 2026 · AI · SNACK · CLUB · WRAPPED · 2026 ·</textPath></text>
+        <text font-size="20" fill="#0A0A0A" opacity="0.16"><textPath href="#loop2" startOffset="0">DIANA · DIANA · DIANA · DIANA · DIANA · DIANA · DIANA · DIANA · DIANA · DIANA ·</textPath></text>
+      </svg>
+    </div>
+    <div class="pad">
+      <div class="top-row">
+        <div class="badge">FOUNDING · #007</div>
+      </div>
+      <div class="wrapped-word">AI&nbsp;SNACK<br/>CLUB</div>
+      <div class="grow"></div>
+      <div class="year">WRAP-<br/>PED.</div>
+      <div class="yr">2026</div>
+    </div>
+    <div class="stamp" style="color:#0A0A0A">
+      <span><span class="dot"></span>DIANA G.</span>
+      <span class="idx">01 / 07</span>
+    </div>
+  </article>
+
+  <!-- 02 JOINED -->
+  <article class="card c02" data-screen-label="02 Joined">
+    <div class="pad">
+      <div class="eyebrow" style="color:rgba(255,230,0,.7)">YOU JOINED ON</div>
+      <div class="mega" style="font-size:18cqw; margin-top:2cqw; color:#FFE600">JAN 26<span style="color:#FF1F8E">.</span></div>
+      <div style="font-size:3.2cqw; font-weight:600; margin-top:2cqw; letter-spacing:.04em; text-transform:uppercase; color:rgba(255,230,0,.6)">106 DAYS AGO · MEMBER ~#40</div>
+
+      <div class="grow"></div>
+
+      <div class="stat-stack">
+        <div class="label">BACK THEN · NOW</div>
+        <div class="from-to">
+          <span class="then">~40</span>
+          <span class="arrow">→</span>
+          <span class="now">900</span>
+        </div>
+      </div>
+      <div style="font-size:3.6cqw; line-height:1.3; margin-top:4cqw; color:rgba(255,230,0,.75); font-weight:500; max-width:88%">
+        You were early. Like, early-early. The club is now <b style="color:#FFE600">22.5×</b> bigger than when you walked in.
+      </div>
+    </div>
+    <div class="stamp" style="color:#FFE600">
+      <span><span class="dot"></span>FOUNDING</span>
+      <span class="idx">02 / 07</span>
+    </div>
+  </article>
+
+  <!-- 03 ACTIVITY (volume + top channels merged) -->
+  <article class="card c04" data-screen-label="03 Activity">
+    <div class="pad">
+      <div class="eyebrow">YOU SHOWED UP</div>
+      <div style="display:flex; align-items:flex-end; gap:3cqw; margin-top:2cqw">
+        <div style="font-size:30cqw; line-height:.82; font-weight:800; letter-spacing:-.06em; color:#0A0A0A; font-variation-settings:'wdth' 78, 'wght' 800">138<span style="color:#FF1F8E">+</span></div>
+        <div style="padding-bottom:2cqw">
+          <div style="font-size:8cqw; font-weight:800; letter-spacing:-.04em; line-height:.9; color:#0A0A0A; font-variation-settings:'wdth' 80, 'wght' 800">16 ch.</div>
+          <div style="font-size:2.4cqw; font-weight:700; letter-spacing:.08em; text-transform:uppercase; margin-top:1cqw; color:rgba(0,0,0,.65)">MSGS · CHANNELS</div>
+        </div>
+      </div>
+      <div style="font-size:3cqw; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-top:4cqw; color:rgba(0,0,0,.6)">YOUR TOP 5</div>
+      <div class="list" style="margin-top:1cqw">
+        <div class="row">
+          <span class="rank">01</span>
+          <span class="name"><span class="hash">#</span>discuss-ai-general</span>
+          <span class="n">20+</span>
+        </div>
+        <div class="row">
+          <span class="rank">02</span>
+          <span class="name"><span class="hash">#</span>city-san-francisco</span>
+          <span class="n">16</span>
+        </div>
+        <div class="row">
+          <span class="rank">03</span>
+          <span class="name"><span class="hash">#</span>automations-and-agents</span>
+          <span class="n">15</span>
+        </div>
+        <div class="row">
+          <span class="rank">04</span>
+          <span class="name"><span class="hash">#</span>working-on-wednesday</span>
+          <span class="n">14</span>
+        </div>
+        <div class="row">
+          <span class="rank">05</span>
+          <span class="name"><span class="hash">#</span>friday-wins</span>
+          <span class="n">10</span>
+        </div>
+      </div>
+    </div>
+    <div class="stamp" style="color:#0A0A0A">
+      <span><span class="dot"></span>ACTIVE</span>
+      <span class="idx">03 / 07</span>
+    </div>
+  </article>
+
+  <!-- 04 TOP POST -->
+  <article class="card c05" data-screen-label="04 Top Post">
+    <div class="quote-mark">"</div>
+    <div class="pad">
+      <div class="eyebrow">YOUR TOP POST</div>
+      <div class="post">
+        Just launched my portfolio — and I dumped all my HumanX notes into a Notion doc. Take what's useful.
+      </div>
+      <div class="grow"></div>
+      <div class="replies">13</div>
+      <div class="replies-label">REPLIES · A WHOLE THREAD</div>
+    </div>
+    <div class="stamp" style="color:#0A0A0A">
+      <span><span class="dot"></span>TOP POST</span>
+      <span class="idx">04 / 07</span>
+    </div>
+  </article>
+
+  <!-- 05 REFERRALS (April win + March top 5 merged) -->
+  <article class="card c06" data-screen-label="05 Referrals">
+    <div class="pad">
+      <div class="label-top">REFERRAL CHALLENGE</div>
+      <div class="winner-word">YOU<br/>WON.</div>
+      <div style="font-size:3.4cqw; line-height:1.35; margin-top:4cqw; color:#0A0A0A; font-weight:500; max-width:84%">
+        Of every member in the club, you brought in the most new people in April. Not by a hair — by a comfortable margin.
+      </div>
+
+      <div class="grow"></div>
+
+      <div style="display:flex; align-items:flex-end; gap:4cqw">
+        <div>
+          <div class="num" style="font-size:42cqw">8</div>
+          <div class="num-sub">APRIL · #1</div>
+        </div>
+        <div style="padding-bottom:3cqw; border-left: 2px solid rgba(0,0,0,.25); padding-left:4cqw; margin-bottom:1cqw">
+          <div style="font-size:14cqw; font-weight:800; letter-spacing:-.05em; line-height:.85; color:#0A0A0A; font-variation-settings:'wdth' 78, 'wght' 800">TOP&nbsp;5</div>
+          <div style="font-size:2.6cqw; font-weight:700; letter-spacing:.06em; text-transform:uppercase; margin-top:1.2cqw; color:rgba(0,0,0,.7)">MARCH, TOO. CONSISTENCY IS A STRATEGY.</div>
+        </div>
+      </div>
+    </div>
+    <div class="stamp" style="color:#0A0A0A">
+      <span><span class="dot"></span>CHAMPION</span>
+      <span class="idx">05 / 07</span>
+    </div>
+  </article>
+
+  <!-- 06 HACKATHON (single win, plus Clearpath built) -->
+  <article class="card c08" data-screen-label="06 Hackathon">
+    <div class="split">
+      <div class="half top">
+        <div class="h-label">HACKATHON WIN · ELEVENLABS + LOVABLE</div>
+        <div class="h-title">Voice AI<br/>for cancer<br/>patients.</div>
+        <div class="h-sub">Your <b>first hackathon ever</b>. You took it home.</div>
+        <span class="h-tag">FIRST EVER · WON</span>
+      </div>
+      <div class="half bot">
+        <div class="h-label">ALSO SHIPPED · VERCEL ZERO TO AGENT</div>
+        <div class="h-title">Clearpath —<br/>estate<br/>planning AI.</div>
+        <div class="h-sub">Your <b>first MCP + API → frontend</b> project. Built it anyway.</div>
+        <span class="h-tag">FIRST MCP · SHIPPED</span>
+      </div>
+    </div>
+    <div class="center-stamp">
+      <div>
+        <div class="n">1</div>
+        <div class="l">WIN · 1 BUILT</div>
+      </div>
+    </div>
+    <div class="stamp" style="color:#0A0A0A; z-index:5;">
+      <span><span class="dot"></span>HACKATHONS</span>
+      <span class="idx">06 / 07</span>
+    </div>
+  </article>
+
+  <!-- 09 SD CHAPTER (REMOVED) -->
+
+  <!-- 08 PERSONA (final card) -->
+  <article class="card c10" data-screen-label="10 Persona">
+    <div class="pad">
+      <div class="you-are">YOUR 2026 PERSONA</div>
+      <div class="persona">
+        THE<br/>CONNECT-<br/>OR<span style="color:#1B2EE8">‑</span><span class="builder">BUILDER.</span>
+      </div>
+      <div class="grow"></div>
+      <div class="definition">
+        <em>n.</em> &nbsp;Equal parts host, wiring, and gentle deadline. Brings the right two strangers into a thread and a side-project starts shipping by Friday.
+      </div>
+    </div>
+    <div class="stamp" style="color:#FFE600">
+      <span><span class="dot"></span>YOU ARE</span>
+      <span class="idx">07 / 07</span>
+    </div>
+  </article>
+
+</main>
+
+<!-- ===================== CAPTION ===================== -->
+<section class="caption-section">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="icon">in</div>
+      <div>
+        <div class="t1">LinkedIn caption</div>
+        <div class="t2">Pair with the cards as a carousel post. Tones below.</div>
+      </div>
+      <div class="right">
+        <button class="btn primary" id="copyBtn">Copy caption</button>
+      </div>
+    </div>
+    <div class="tabs" id="toneTabs">
+      <button class="tab" data-tone="wrapped" data-active="true">Wrapped-style</button>
+      <button class="tab" data-tone="proud">Actually proud</button>
+      <button class="tab" data-tone="dry">Dry &amp; receipted</button>
+      <button class="tab" data-tone="punchy">Punchy flex</button>
+    </div>
+    <div class="panel-body">
+      <textarea class="caption" id="captionText" spellcheck="false"></textarea>
+      <div class="caption-foot">
+        <span><span id="charCount">0</span> chars · LinkedIn soft cap ~3000</span>
+        <span>Tip: upload cards 01–11 as a carousel, then paste this.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast">Caption copied</div>
+
+<script>
+  const CAPTIONS = {
+    wrapped: `My AI Snack Club Wrapped is in and yes I'm that person about it 🟢
+
+I asked an AI to make me a "Spotify Wrapped" for the community I joined six months ago. It came back with cards. I'm posting the cards.
+
+→ 138+ messages across 16 channels
+→ Joined Jan 26 as member ~#40 — the club is 22.5× bigger now
+→ April referral challenge: 8 new members, #1
+→ Top-5 in March too, for the receipts
+→ Top post: 13 replies on a portfolio launch + HumanX notes dump
+→ Won my first hackathon ever — a voice AI for cancer patients (ElevenLabs + Lovable)
+→ Also shipped Clearpath, an estate-planning AI for Vercel's Zero to Agent (my first MCP + API → frontend project)
+
+The AI gave me the persona "The Connector-Builder." I'm letting that one stick.
+
+If you've been thinking about joining a small, weird AI community where people actually ship — DM me. I'll get you in.
+
+#AISnackClub #FoundingMember`,
+
+    proud: `Six months ago I joined AI Snack Club as ~#40 of what was a very small group. There are now 900 of us.
+
+Some things I'm proud of from those 106 days:
+
+→ 8 referrals in April — won the monthly challenge
+→ Top-5 in March too, for the record
+→ 138+ messages across 16 channels, mostly #discuss-ai-general and #city-san-francisco
+→ A portfolio launch + HumanX notes drop that pulled 13 replies
+→ Won my first hackathon ever: a voice AI agent for cancer patients (ElevenLabs + Lovable)
+→ Also shipped Clearpath, an estate-planning AI for Vercel's Zero to Agent — my first MCP + API → frontend project
+→ Closed a YouTube contract I shared in #friday-wins
+
+I asked an AI to package all this as a Spotify-Wrapped-style card stack and it labeled me "The Connector-Builder." I think that's right.
+
+If you're sitting on the fence about a smaller, weirder community — this is your sign. DM me.
+
+#AISnackClub #Community #FoundingMember`,
+
+    dry: `Filing this for the year-end review.
+
+AI Snack Club, 106 days in:
+
+– Member since Jan 26 (~#40 of what is now 900)
+– 138+ messages across 16 channels
+– Top channels: #discuss-ai-general, #city-san-francisco, #automations-and-agents, #working-on-wednesday, #friday-wins
+– April referral challenge: 1st (8 referrals)
+– March referral challenge: top 5
+– Top post: 13 replies (portfolio launch + HumanX notes)
+– 1 hackathon win (ElevenLabs + Lovable: voice AI for cancer patients — my first hackathon ever)
+– 1 hackathon ship, no win (Vercel Zero to Agent: Clearpath, estate-planning AI)
+
+An AI made me cards about this. They came out looking like Spotify Wrapped. The persona it assigned me — "The Connector-Builder" — is accurate enough that I am, against my better judgment, posting it.
+
+#AISnackClub`,
+
+    punchy: `AI Snack Club Wrapped 2026:
+
+Joined: Jan 26 (member ~#40)
+The club today: 900 members
+My contribution: 138+ msgs · 16 channels · 8 April referrals (#1) · top-5 in March · 13-reply top post · 1 hackathon win
+
+Persona, per the AI that made these: "The Connector-Builder."
+
+I'm posting because the cards are too good not to.
+
+#AISnackClub #FoundingMember`
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const captionEl = $('captionText');
+  const charCount = $('charCount');
+  const tabs = document.querySelectorAll('#toneTabs .tab');
+  const toast = $('toast');
+
+  let currentTone = 'wrapped';
+  function setCaption(tone){
+    currentTone = tone;
+    captionEl.value = CAPTIONS[tone];
+    charCount.textContent = captionEl.value.length.toLocaleString();
+    tabs.forEach(t => t.setAttribute('data-active', t.dataset.tone === tone ? 'true' : 'false'));
+  }
+  captionEl.addEventListener('input', () => { charCount.textContent = captionEl.value.length.toLocaleString(); });
+  tabs.forEach(t => t.addEventListener('click', () => setCaption(t.dataset.tone)));
+
+  let toastTimer;
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+  async function copy(){
+    try{ await navigator.clipboard.writeText(captionEl.value); showToast('Caption copied'); }
+    catch(e){ captionEl.select(); document.execCommand('copy'); showToast('Caption copied'); }
+  }
+  $('copyBtn').addEventListener('click', copy);
+  $('copyBtnTop').addEventListener('click', () => {
+    copy();
+    const el = document.getElementById('captionText');
+    const y = el.getBoundingClientRect().top + window.scrollY - 120;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+  });
+
+  setCaption('wrapped');
+</script>
+
+</body>
+</html>
